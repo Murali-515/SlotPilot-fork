@@ -8,6 +8,7 @@ import { Label } from "../components/ui/label";
 import { Textarea } from "../components/ui/textarea";
 import { FileText, User, MapPin, Send, Home, Globe } from 'lucide-react';
 import { supabase } from "../utils/supabaseClient";
+import { SCHENGEN_PROVIDERS, SCHENGEN_PURPOSES, SCHENGEN_DOCUMENTS } from "../visa/schengen-form";
 
 const TABLE_NAME = "Visaappointments";
 
@@ -23,6 +24,7 @@ const VisaApplication = () => {
   const country = stateData.country || sessionCtx?.contextCountry || null;
   const visaType = stateData.visaType || null;
   const flag = stateData.flag || "";
+  const schengen = country ? SCHENGEN_PROVIDERS[country] : null;
 
   // ✅ Always start at top when this page loads
   useEffect(() => {
@@ -39,7 +41,13 @@ const VisaApplication = () => {
     passportNumber: '',
     travelPurpose: '',
     intendedStayDuration: '',
-    address: ''
+    address: '',
+    surnameAtBirth: '', placeOfBirth: '', countryOfBirth: '', sex: '', civilStatus: '',
+    passportType: 'Ordinary passport', passportIssueDate: '', passportValidUntil: '', passportIssuedBy: '',
+    residencePermit: '', occupation: '', employer: '', purpose: '', purposeDetails: '',
+    mainDestination: '', otherDestinations: '', firstEntry: '', entries: 'Single',
+    arrivalDate: '', departureDate: '', fingerprintsBefore: '', hotelOrInviting: '',
+    invitingCompany: '', costsCoveredBy: 'Applicant', meansOfSupport: '', countryExtra: ''
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -117,7 +125,7 @@ const VisaApplication = () => {
         "Mail id": formData.email,
         "DOB": formData.dateOfBirth,
         "Nationality": formData.nationality,
-        "Purpose of Travel": formData.travelPurpose,
+        "Purpose of Travel": `${formData.travelPurpose}${schengen ? ` | SCHENGEN ${JSON.stringify(formData)}` : ""}`,
         "Length of Stay": formData.intendedStayDuration,
         "Country": country || null
       };
@@ -486,6 +494,33 @@ const VisaApplication = () => {
                 </div>
               </div>
 
+              {schengen && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Schengen Application — {country} via {schengen.provider}</h3>
+                  <p className="text-sm text-muted-foreground">Fill in official field order. Our agent fills the original {schengen.provider} form from this data and stops before submit for your review and sign. Biometrics are in person at the visa centre.</p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {[["surnameAtBirth","2. Surname at birth / former name"],["placeOfBirth","5. Place of birth"],["countryOfBirth","6. Country of birth"],["sex","8. Sex (Male/Female)"],["civilStatus","9. Civil status"],["passportType","12. Travel document type"],["passportIssuedBy","16. Passport issued by (country)"],["residencePermit","20. Residence permit in another country (if any)"],["occupation","21. Current occupation"],["employer","22. Employer / school name and address"],["mainDestination","25. Main destination country"],["otherDestinations","25. Other destination countries"],["firstEntry","26. Country of first entry"],["entries","27. Entries requested (Single/Two/Multiple)"],["fingerprintsBefore","28. Fingerprints given before? Date if known"],["hotelOrInviting","30. Hotel / inviting person name, address, phone"],["invitingCompany","31. Inviting company (if business)"],["costsCoveredBy","32. Costs covered by (Applicant/Sponsor)"],["meansOfSupport","32. Means of support"]].map(([k,label]) => (
+                      <div className="space-y-2" key={k}><Label htmlFor={k}>{label}</Label>
+                      <Input id={k} value={formData[k]} onChange={(e)=>handleInputChange(k,e.target.value)} className="min-h-[44px]" /></div>
+                    ))}
+                    {[["passportIssueDate","14. Passport date of issue"],["passportValidUntil","15. Passport valid until"],["arrivalDate","27. Intended arrival date"],["departureDate","27. Intended departure date"]].map(([k,label]) => (
+                      <div className="space-y-2" key={k}><Label htmlFor={k}>{label}</Label>
+                      <Input id={k} type="date" value={formData[k]} onChange={(e)=>handleInputChange(k,e.target.value)} className="min-h-[44px]" /></div>
+                    ))}
+                  </div>
+                  <div className="space-y-2"><Label htmlFor="purpose">23. Purpose of travel</Label>
+                    <Input id="purpose" list="schengen-purposes" value={formData.purpose} onChange={(e)=>handleInputChange('purpose',e.target.value)} placeholder={SCHENGEN_PURPOSES.join(' / ')} className="min-h-[44px]" />
+                    <datalist id="schengen-purposes">{SCHENGEN_PURPOSES.map((x)=><option key={x} value={x} />)}</datalist></div>
+                  <div className="space-y-2"><Label htmlFor="purposeDetails">24. Additional information on purpose</Label>
+                    <Textarea id="purposeDetails" value={formData.purposeDetails} onChange={(e)=>handleInputChange('purposeDetails',e.target.value)} rows={3} /></div>
+                  {schengen.extra && <div className="space-y-2"><Label htmlFor="countryExtra">{country} extra: {schengen.extra}</Label>
+                    <Input id="countryExtra" value={formData.countryExtra} onChange={(e)=>handleInputChange('countryExtra',e.target.value)} className="min-h-[44px]" /></div>}
+                  <div className="bg-navy-50 border border-navy-200 rounded-lg p-4">
+                    <h4 className="font-semibold mb-2">Document checklist</h4>
+                    <ul className="text-sm space-y-1">{SCHENGEN_DOCUMENTS.map((d)=><li key={d}>• {d}</li>)}</ul>
+                  </div>
+                </div>
+              )}
               {/* Submission */}
               <div className="pt-6 border-t">
                 <div className="bg-navy-50 border border-navy-200 rounded-lg p-4 mb-6">
