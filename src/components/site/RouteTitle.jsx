@@ -11,6 +11,8 @@ const PAGES = {
   "/colleges": ["Colleges | SlotPilot", "Explore universities and colleges by country."],
   "/communities": ["Communities | SlotPilot", "Questions, tips and experiences from students and travellers."],
   "/ds-160": ["DS-160 Application | SlotPilot", "Fill in your DS-160 answers online. Your SlotPilot advisor prepares the official form."],
+  "/extension": ["SlotPilot Chrome Extension | Free US Visa Slot Alerts", "SlotPilot monitors US visa slots with Smart Flip, instant alerts and auto-book inside your date range. Completely free."],
+  "/guide": ["Free US Visa Slot Guide | SlotPilot", "Free guide to US visa slots: DS-160, OFC vs consular, cities, and setting up SlotPilot free alerts."],
   "/slots": ["Recent Slots Availability | SlotPilot", "Recently found US visa appointment dates by country, visa type and visa centre, updated every few minutes."],
   "/website-privacy": ["Privacy Policy | SlotPilot", "How SlotPilot collects, uses and protects your information."],
   "/privacy-policy": ["Extension Privacy Policy | SlotPilot", "Privacy policy for SlotPilot's browser extension."],
